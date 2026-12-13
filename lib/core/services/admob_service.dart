@@ -26,11 +26,11 @@ class AdMobService {
   static String bannerAdUnitIdAndroid =
       'ca-app-pub-3940256099942544/6300978111';
   static String bannerAdUnitIdIOS =
-      'ca-app-pub-3940256099942544/2934735716';
+      'ca-app-pub-4674211063760769/1259181006';
   static String rewardedAdUnitIdAndroid =
       'ca-app-pub-3940256099942544/5224354917';
   static String rewardedAdUnitIdIOS =
-      'ca-app-pub-3940256099942544/1712485313';
+      'ca-app-pub-4674211063760769/8946099334';
 
   static String get bannerAdUnitId {
     if (kIsWeb) return '';
