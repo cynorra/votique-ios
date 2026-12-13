@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>452822730772-ske0nqr8gve35d2hj6qbdc2g8o8dqnvk.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.452822730772-ske0nqr8gve35d2hj6qbdc2g8o8dqnvk</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>452822730772-2k77qd5qo3rsj7r1jie7q364ppcs17ad.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyALXAQ-zBrKH8UiBh4dTfp4q84dqip0Dok</string>
+	<key>GCM_SENDER_ID</key>
+	<string>452822730772</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.cynorra.votique.app</string>
+	<key>PROJECT_ID</key>
+	<string>votique-giyim</string>
+	<key>STORAGE_BUCKET</key>
+	<string>votique-giyim.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:452822730772:ios:478a57ad9b1f4732b8bf01</string>
+</dict>
+</plist>

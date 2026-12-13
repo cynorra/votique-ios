@@ -1,0 +1,109 @@
+name: Build & Deploy Votique Android
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a GitHub Release with APK & AAB'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Android APK & Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ☕ Set up Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: 🐦 Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: 🔍 Flutter Doctor
+        run: flutter doctor -v
+
+      - name: 📦 Install dependencies
+        run: flutter pub get
+
+      - name: 🔐 Configure Release Keystore Signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Keystore secret detected, decoding keystore..."
+            mkdir -p android/app
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+            echo "storePassword=$KEYSTORE_PASSWORD" > android/key.properties
+            echo "keyPassword=$KEY_PASSWORD" >> android/key.properties
+            echo "keyAlias=$KEY_ALIAS" >> android/key.properties
+            echo "storeFile=app/upload-keystore.jks" >> android/key.properties
+            echo "Release key.properties configured successfully."
+            ls -la android/app/upload-keystore.jks
+          else
+            echo "No KEYSTORE_BASE64 secret provided; build will use fallback configuration."
+          fi
+
+      - name: 🧪 Run tests
+        run: flutter test
+
+      - name: 📱 Build Release APK
+        run: flutter build apk --release
+
+      - name: 📦 Build Release App Bundle (AAB)
+        run: flutter build appbundle --release
+
+      - name: 📂 Prepare artifacts
+        run: |
+          mkdir -p build-output
+          cp build/app/outputs/flutter-apk/app-release.apk build-output/votique-release.apk
+          cp build/app/outputs/bundle/release/app-release.aab build-output/votique-release.aab
+          ls -la build-output/
+
+      - name: 📤 Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: votique-release-apk
+          path: build-output/votique-release.apk
+          retention-days: 14
+
+      - name: 📤 Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: votique-release-aab
+          path: build-output/votique-release.aab
+          retention-days: 14
+
+      - name: 🚀 Create GitHub Release (on tag or manual trigger)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build-output/votique-release.apk
+            build-output/votique-release.aab
+          generate_release_notes: true
+          draft: false
+          prerelease: false

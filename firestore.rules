@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function fullAccount() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid);
+
+      // One vote per user and design; it cannot be rewritten.
+      match /votes/{itemId} {
+        allow read, delete: if isMe(uid);
+        allow create: if isMe(uid) && request.resource.data.isBuy is bool;
+      }
+      match /blocked/{authorUid} {
+        allow read, write: if isMe(uid);
+      }
+    }
+
+    match /items/{itemId} {
+      // New designs stay hidden until the owner approves them in the console.
+      allow read: if signedIn() &&
+        (resource.data.status == 'approved' || resource.data.authorUid == request.auth.uid);
+
+      allow create: if fullAccount()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.totalVotes == 0
+        && request.resource.data.buyVotes == 0
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 30
+        && request.resource.data.image is string && request.resource.data.image.size() <= 280000
+        && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'title', 'description',
+             'category', 'image', 'status', 'totalVotes', 'buyVotes', 'createdAt']);
+
+      // A vote moves the counters by one, and only together with its vote record.
+      allow update: if signedIn()
+        && resource.data.status == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalVotes', 'buyVotes'])
+        && request.resource.data.totalVotes == resource.data.totalVotes + 1
+        && request.resource.data.buyVotes >= resource.data.buyVotes
+        && request.resource.data.buyVotes <= resource.data.buyVotes + 1
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/votes/$(itemId))
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/votes/$(itemId));
+
+      allow delete: if isMe(resource.data.authorUid);
+    }
+
+    // One report per person and design; only the owner reads them (console).
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && reportId == request.auth.uid + '_' + request.resource.data.itemId;
+    }
+  }
+}
