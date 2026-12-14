@@ -10,7 +10,9 @@ import '../create/presentation/create_design_screen.dart';
 import '../voting/presentation/voting_deck_screen.dart';
 
 class MainNavigationShell extends ConsumerStatefulWidget {
-  const MainNavigationShell({super.key});
+  const MainNavigationShell({super.key, this.initialTab = 0});
+
+  final int initialTab;
 
   @override
   ConsumerState<MainNavigationShell> createState() =>
@@ -18,7 +20,7 @@ class MainNavigationShell extends ConsumerStatefulWidget {
 }
 
 class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
-  int _selectedIndex = 0;
+  late int _selectedIndex = widget.initialTab;
 
   final List<Widget> _screens = const [
     VotingDeckScreen(),

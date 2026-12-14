@@ -7,6 +7,7 @@ import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/splash_screen.dart';
 import 'firebase_options.dart';
+import 'shots.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,8 +18,10 @@ void main() async {
   await NotificationService.instance.initialize();
 
   // Initialize AdMob Mobile Ads
-  WidgetsBinding.instance
-      .addPostFrameCallback((_) => AdMobService.instance.initialize());
+  if (!screenshotMode) {
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => AdMobService.instance.initialize());
+  }
 
   // Set system UI overlay style
   SystemChrome.setSystemUIOverlayStyle(
@@ -52,7 +55,7 @@ class CynorraApp extends StatelessWidget {
       title: 'Votique',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: const SplashScreen(),
+      home: screenshotMode ? const ShotHost() : const SplashScreen(),
     );
   }
 }
