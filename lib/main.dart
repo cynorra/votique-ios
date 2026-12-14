@@ -19,8 +19,10 @@ void main() async {
 
   // Initialize AdMob Mobile Ads
   if (!screenshotMode) {
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => AdMobService.instance.initialize());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await NotificationService.instance.requestPermissions();
+      await AdMobService.instance.initialize();
+    });
   }
 
   // Set system UI overlay style
