@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../../shots.dart';
 import '../constants/app_colors.dart';
 
 class AdMobService {
@@ -175,7 +176,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   }
 
   void _loadBanner() {
-    if (kIsWeb || AdMobService.instance.isRunningInTest) return;
+    if (kIsWeb || screenshotMode || AdMobService.instance.isRunningInTest) return;
 
     try {
       _bannerAd = BannerAd(
