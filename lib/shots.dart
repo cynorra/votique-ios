@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/constants/app_strings.dart';
 import 'core/localization/localization_service.dart';
 import 'features/auth/presentation/onboarding_screen.dart';
 import 'features/auth/providers/auth_provider.dart';
