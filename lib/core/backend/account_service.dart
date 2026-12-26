@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'design_repository.dart';
 
@@ -73,7 +74,13 @@ class AccountService {
       final again = await current.reauthenticateWithProvider(_apple);
       final code = again.additionalUserInfo?.authorizationCode;
       if (Platform.isIOS && code != null) {
-        await _auth.revokeTokenWithAuthorizationCode(code);
+        // Revoking needs the Apple key set up in Firebase. Deleting the
+        // account must still go through when it is missing or Apple is down.
+        try {
+          await _auth.revokeTokenWithAuthorizationCode(code);
+        } catch (e) {
+          debugPrint('Apple token not revoked: $e');
+        }
       }
     } else if (providers.contains('google.com')) {
       await current.reauthenticateWithCredential(await _googleCredential());

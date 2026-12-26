@@ -6,6 +6,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../constants/app_colors.dart';
 
 class AdMobService {
+  static bool privacyOptionsRequired = false;
   AdMobService._();
   static final AdMobService instance = AdMobService._();
 
@@ -80,6 +81,8 @@ class AdMobService {
 
     try {
       await _gatherConsent();
+      privacyOptionsRequired = await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
       await MobileAds.instance.initialize();
       _isInitialized = true;
       debugPrint('AdMobService initialized successfully.');

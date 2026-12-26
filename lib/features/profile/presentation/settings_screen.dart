@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/services/admob_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/localization/localization_service.dart';
@@ -78,7 +81,8 @@ class SettingsScreen extends ConsumerWidget {
                   MaterialPageRoute(builder: (_) => const AuthHubScreen()),
                   (route) => false,
                 );
-              } catch (_) {
+              } catch (e) {
+                debugPrint('Account deletion failed: $e');
                 messenger.showSnackBar(
                     SnackBar(content: Text(loc.translate('action_failed'))));
               }
@@ -237,6 +241,27 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: loc.translate('settings_terms_desc'),
             onTap: () => _showTermsDialog(context, loc),
           ),
+          const SizedBox(height: 14),
+          _buildSettingsTile(
+            icon: Icons.open_in_new_rounded,
+            title: loc.translate('privacy_policy'),
+            onTap: () => launchUrl(Uri.parse('https://cynorra.github.io/votique/privacy-policy.html'),
+                mode: LaunchMode.externalApplication),
+          ),
+          const SizedBox(height: 14),
+          _buildSettingsTile(
+            icon: Icons.mail_outline_rounded,
+            title: loc.translate('contact_support'),
+            onTap: () => launchUrl(Uri(scheme: 'mailto', path: 'eren.gp54@gmail.com', query: 'subject=Votique')),
+          ),
+          if (AdMobService.privacyOptionsRequired) ...[
+            const SizedBox(height: 14),
+            _buildSettingsTile(
+              icon: Icons.tune_rounded,
+              title: loc.translate('ad_privacy'),
+              onTap: () => ConsentForm.showPrivacyOptionsForm((_) {}),
+            ),
+          ],
           const SizedBox(height: 28),
 
           // Danger Zone: Log out & Delete
