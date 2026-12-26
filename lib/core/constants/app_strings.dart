@@ -774,6 +774,10 @@ class AppStrings {
       AppLanguage.en: 'Watch Ad for +25 Bonus Pts 🎁',
       AppLanguage.tr: 'Reklam İzle & +25 Bonus Puan 🎁',
     },
+    'ad_not_ready': {
+      AppLanguage.en: 'The ad is not ready yet, please try again shortly.',
+      AppLanguage.tr: 'Reklam henüz hazır değil, biraz sonra tekrar dene.',
+    },
     'ad_reward_success': {
       AppLanguage.en: '+25 Bonus points added to your wallet! 🎯',
       AppLanguage.tr: '+25 Bonus puan cüzdanına eklendi! 🎯',

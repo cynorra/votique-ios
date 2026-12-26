@@ -95,7 +95,11 @@ class QuotaEmptyStateWidget extends ConsumerWidget {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () {
+                      final messenger = ScaffoldMessenger.of(context);
                       AdMobService.instance.showRewardedAd(
+                        onAdFailedToLoad: () => messenger.showSnackBar(
+                          SnackBar(content: Text(loc.translate('ad_not_ready'))),
+                        ),
                         onEarnedReward: (amount) {
                           ref.read(authProvider.notifier).addPoints(25);
                           ScaffoldMessenger.of(context).showSnackBar(

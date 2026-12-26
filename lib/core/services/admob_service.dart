@@ -145,9 +145,8 @@ class AdMobService {
         ),
       );
     } catch (e) {
-      debugPrint('Rewarded ad load caught error (safe fallback): $e');
-      onEarnedReward(25);
-      onAdDismissed?.call();
+      debugPrint('Rewarded ad load caught error: $e');
+      onAdFailedToLoad?.call();
     }
   }
 }
